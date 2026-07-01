@@ -1,57 +1,150 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import MainLayout from "../../layouts/MainLayout";
+import api from "../../services/api";
 
 function AdminDashboard() {
-  // Temporary routine data
-  const routine = [
-    {
-      id: 1,
-      course: "CSE101",
-      teacher: "Dr. Rahman",
-      room: "401",
-      time: "09:00 AM - 10:00 AM",
-    },
-    {
-      id: 2,
-      course: "CSE203",
-      teacher: "Dr. Karim",
-      room: "305",
-      time: "10:00 AM - 11:00 AM",
-    },
-    {
-      id: 3,
-      course: "MAT201",
-      teacher: "Dr. Ahmed",
-      room: "210",
-      time: "11:00 AM - 12:00 PM",
-    },
-  ];
+  const [routine, setRoutine] = useState([]);
+
+  const [courses, setCourses] = useState([]);
+  const [teachers, setTeachers] = useState([]);
+  const [rooms, setRooms] = useState([]);
+
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+
+  const [formData, setFormData] = useState({
+    course_id: "",
+    teacher_id: "",
+    room_id: "",
+    day: "Sunday",
+    start_time: "",
+    end_time: "",
+  });
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      const [routineRes, courseRes, teacherRes, roomRes] = await Promise.all([
+        api.get("/routine"),
+        api.get("/routine/courses"),
+        api.get("/routine/teachers"),
+        api.get("/routine/rooms"),
+      ]);
+
+      setRoutine(routineRes.data);
+      setCourses(courseRes.data);
+      setTeachers(teacherRes.data);
+      setRooms(roomRes.data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
 
   const handleAdd = () => {
-    alert("Add Routine (Coming Soon)");
+    setShowForm(true);
   };
 
-  const handleEdit = (course) => {
-    alert(`Edit ${course}`);
+  const handleCancel = () => {
+    setShowForm(false);
+    setEditingId(null);
+
+    setFormData({
+      course_id: "",
+      teacher_id: "",
+      room_id: "",
+      day: "Sunday",
+      start_time: "",
+      end_time: "",
+    });
+  };
+  const handleSave = async () => {
+    try {
+      if (editingId) {
+        await api.put(`/routine/${editingId}`, formData);
+
+        alert("Routine Updated Successfully!");
+      } else {
+        await api.post("/routine", formData);
+
+        alert("Routine Added Successfully!");
+      }
+
+      setShowForm(false);
+      setEditingId(null);
+
+      setFormData({
+        course_id: "",
+        teacher_id: "",
+        room_id: "",
+        day: "Sunday",
+        start_time: "",
+        end_time: "",
+      });
+
+      loadData();
+    } catch (err) {
+      console.error(err);
+      alert("Operation Failed.");
+    }
   };
 
-  const handleDelete = (course) => {
-    alert(`Delete ${course}`);
+  const handleEdit = (item) => {
+    setEditingId(item.id);
+
+    // Find the selected course, teacher, and room IDs
+    const selectedCourse = courses.find(
+      (c) => c.course_code === item.course_code,
+    );
+
+    const selectedTeacher = teachers.find((t) => t.name === item.teacher);
+
+    const selectedRoom = rooms.find((r) => r.room_number === item.room_number);
+
+    setFormData({
+      course_id: selectedCourse ? selectedCourse.id : "",
+      teacher_id: selectedTeacher ? selectedTeacher.id : "",
+      room_id: selectedRoom ? selectedRoom.id : "",
+      day: item.day,
+      start_time: item.start_time.substring(0, 5),
+      end_time: item.end_time.substring(0, 5),
+    });
+
+    setShowForm(true);
   };
 
-  const handleApprove = (course) => {
-    alert(`Approved request for ${course}`);
+  const handleDelete = async (item) => {
+    const confirmDelete = window.confirm(`Delete ${item.course_code}?`);
+
+    if (!confirmDelete) return;
+
+    try {
+      await api.delete(`/routine/${item.id}`);
+
+      alert("Routine Deleted!");
+
+      loadData();
+    } catch (err) {
+      console.error(err);
+      alert("Delete failed.");
+    }
   };
 
-  const handleReject = (course) => {
-    alert(`Rejected request for ${course}`);
-  };
+  const handleApprove = () => {};
+
+  const handleReject = () => {};
 
   return (
-    <MainLayout
-      title="Routine Management System"
-      role="Admin"
-    >
+    <MainLayout title="Routine Management System" role="Admin">
       <h1>Admin Dashboard</h1>
 
       <button
@@ -68,6 +161,111 @@ function AdminDashboard() {
       >
         + Add Routine
       </button>
+      {showForm && (
+        <div
+          style={{
+            background: "#fff",
+            padding: 20,
+            marginBottom: 25,
+            borderRadius: 10,
+            boxShadow: "0 0 10px rgba(0,0,0,.1)",
+          }}
+        >
+          <h3>Add Routine</h3>
+
+          <select
+            name="course_id"
+            value={formData.course_id}
+            onChange={handleChange}
+            style={styles.input}
+          >
+            <option value="">Select Course</option>
+
+            {courses.map((course) => (
+              <option key={course.id} value={course.id}>
+                {course.course_code}
+              </option>
+            ))}
+          </select>
+
+          <select
+            name="teacher_id"
+            value={formData.teacher_id}
+            onChange={handleChange}
+            style={styles.input}
+          >
+            <option value="">Select Teacher</option>
+
+            {teachers.map((teacher) => (
+              <option key={teacher.id} value={teacher.id}>
+                {teacher.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            name="room_id"
+            value={formData.room_id}
+            onChange={handleChange}
+            style={styles.input}
+          >
+            <option value="">Select Room</option>
+
+            {rooms.map((room) => (
+              <option key={room.id} value={room.id}>
+                {room.room_number}
+              </option>
+            ))}
+          </select>
+
+          <select
+            name="day"
+            value={formData.day}
+            onChange={handleChange}
+            style={styles.input}
+          >
+            <option>Sunday</option>
+            <option>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+            <option>Saturday</option>
+          </select>
+
+          <input
+            type="time"
+            name="start_time"
+            value={formData.start_time}
+            onChange={handleChange}
+            style={styles.input}
+          />
+
+          <input
+            type="time"
+            name="end_time"
+            value={formData.end_time}
+            onChange={handleChange}
+            style={styles.input}
+          />
+
+          <div style={{ marginTop: 15 }}>
+            <button style={styles.approveBtn} onClick={handleSave}>
+              {editingId ? "Update Routine" : "Save Routine"}
+            </button>
+
+            <button
+              style={{
+                ...styles.deleteBtn,
+                marginLeft: 10,
+              }}
+              onClick={handleCancel}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       <table
         style={{
@@ -89,22 +287,26 @@ function AdminDashboard() {
         <tbody>
           {routine.map((item) => (
             <tr key={item.id}>
-              <td style={styles.td}>{item.course}</td>
+              <td style={styles.td}>{item.course_code}</td>
+
               <td style={styles.td}>{item.teacher}</td>
-              <td style={styles.td}>{item.room}</td>
-              <td style={styles.td}>{item.time}</td>
+
+              <td style={styles.td}>{item.room_number}</td>
 
               <td style={styles.td}>
-                <button
-                  style={styles.editBtn}
-                  onClick={() => handleEdit(item.course)}
-                >
+                {item.day}
+                <br />
+                {item.start_time} - {item.end_time}
+              </td>
+
+              <td style={styles.td}>
+                <button style={styles.editBtn} onClick={() => handleEdit(item)}>
                   Edit
                 </button>
 
                 <button
                   style={styles.deleteBtn}
-                  onClick={() => handleDelete(item.course)}
+                  onClick={() => handleDelete(item)}
                 >
                   Delete
                 </button>
@@ -161,6 +363,17 @@ function AdminDashboard() {
 }
 
 const styles = {
+  input: {
+    width: "100%",
+    padding: "10px",
+    marginBottom: "10px",
+    borderRadius: "5px",
+    border: "1px solid #ccc",
+    fontSize: "15px",
+    color: "#000",
+    background: "#fff",
+  },
+
   th: {
     border: "1px solid #ddd",
     padding: "12px",
