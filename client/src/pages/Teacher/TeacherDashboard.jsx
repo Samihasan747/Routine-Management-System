@@ -1,36 +1,156 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import MainLayout from "../../layouts/MainLayout";
+import api from "../../services/api";
 
 function TeacherDashboard() {
-  // Temporary routine data
-  const routine = [
-    {
-      id: 1,
-      course: "CSE101",
-      room: "401",
-      time: "09:00 AM - 10:00 AM",
-    },
-    {
-      id: 2,
-      course: "CSE203",
-      room: "305",
-      time: "11:00 AM - 12:00 PM",
-    },
-  ];
+  const [routine, setRoutine] = useState([]);
+  const [rooms, setRooms] = useState([]);
 
-  const handleRequest = (course) => {
-    alert(`Request sent for ${course}`);
+  const [showForm, setShowForm] = useState(false);
+
+  const [selectedRoutine, setSelectedRoutine] = useState(null);
+
+  const [formData, setFormData] = useState({
+    requested_day: "Sunday",
+    requested_room: "",
+    requested_start_time: "",
+    requested_end_time: "",
+    reason: "",
+  });
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      const routineRes = await api.get("/routine");
+      const roomRes = await api.get("/routine/rooms");
+
+      setRoutine(routineRes.data);
+      setRooms(roomRes.data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleRequest = (item) => {
+    setSelectedRoutine(item);
+    setShowForm(true);
+  };
+
+  const handleCancel = () => {
+    setShowForm(false);
+
+    setSelectedRoutine(null);
+
+    setFormData({
+      requested_day: "Sunday",
+      requested_room: "",
+      requested_start_time: "",
+      requested_end_time: "",
+      reason: "",
+    });
+  };
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
   };
 
   return (
-    <MainLayout
-      title="Routine Management System"
-      role="Teacher"
-    >
+    <MainLayout title="Routine Management System" role="Teacher">
       <h1>Teacher Dashboard</h1>
 
       <p>My Class Routine</p>
+      {showForm && (
+        <div
+          style={{
+            background: "#fff",
+            padding: 20,
+            marginBottom: 20,
+            borderRadius: 10,
+            boxShadow: "0 0 10px rgba(0,0,0,.1)",
+          }}
+        >
+          <h2>Request Routine Change</h2>
 
+          <p>
+            <strong>Course:</strong> {selectedRoutine?.course_code}
+          </p>
+
+          <select
+            name="requested_day"
+            value={formData.requested_day}
+            onChange={handleChange}
+            style={styles.input}
+          >
+            <option>Sunday</option>
+            <option>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+            <option>Saturday</option>
+          </select>
+
+          <select
+            name="requested_room"
+            value={formData.requested_room}
+            onChange={handleChange}
+            style={styles.input}
+          >
+            <option value="">Select Room</option>
+
+            {rooms.map((room) => (
+              <option key={room.id} value={room.room_number}>
+                {room.room_number}
+              </option>
+            ))}
+          </select>
+
+          <input
+            type="time"
+            name="requested_start_time"
+            value={formData.requested_start_time}
+            onChange={handleChange}
+            style={styles.input}
+          />
+
+          <input
+            type="time"
+            name="requested_end_time"
+            value={formData.requested_end_time}
+            onChange={handleChange}
+            style={styles.input}
+          />
+
+          <textarea
+            name="reason"
+            placeholder="Reason"
+            value={formData.reason}
+            onChange={handleChange}
+            style={{
+              ...styles.input,
+              height: 80,
+            }}
+          />
+
+          <button style={styles.requestBtn}>Submit Request</button>
+
+          <button
+            onClick={handleCancel}
+            style={{
+              ...styles.deleteBtn,
+              marginLeft: 10,
+            }}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
       <table
         style={{
           width: "100%",
@@ -42,6 +162,7 @@ function TeacherDashboard() {
         <thead>
           <tr style={{ backgroundColor: "#1976d2", color: "#fff" }}>
             <th style={styles.th}>Course</th>
+            <th style={styles.th}>Teacher</th>
             <th style={styles.th}>Room</th>
             <th style={styles.th}>Time</th>
             <th style={styles.th}>Action</th>
@@ -86,11 +207,29 @@ function TeacherDashboard() {
         </thead>
 
         <tbody>
-          <tr>
-            <td style={styles.td}>CSE203</td>
-            <td style={styles.td}>Move to 2:00 PM</td>
-            <td style={styles.td}>Pending</td>
-          </tr>
+          {routine.map((item) => (
+            <tr>
+              <td style={styles.td}>{item.course_code}</td>
+
+              <td style={styles.td}>{item.teacher}</td>
+
+              <td style={styles.td}>{item.room_number}</td>
+
+              <td style={styles.td}>
+                {item.start_time} - {item.end_time}
+              </td>
+
+              {/* NEW BUTTON COLUMN */}
+              <td style={styles.td}>
+                <button
+                  style={styles.requestBtn}
+                  onClick={() => handleRequest(item)}
+                >
+                  Request Change
+                </button>
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </MainLayout>

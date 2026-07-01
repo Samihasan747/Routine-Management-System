@@ -7,16 +7,18 @@ dotenv.config();
 const db = require("./config/db");
 
 const routineRoutes = require("./routes/routineRoutes");
+const requestRoutes = require("./routes/requestRoutes");
 
 const app = express();
 
 app.use(cors());
-app.use(express.json());   // <-- This line is REQUIRED
+app.use(express.json());
 
 app.use("/api/routine", routineRoutes);
+app.use("/api/requests", requestRoutes);
 
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
