@@ -16,21 +16,49 @@ function Login() {
     else navigate("/student");
   };
 
-  return (
-    <div style={styles.container}>
+return (
+  <div style={styles.container}>
+    {/* Left Side */}
+    <div style={styles.leftPanel}>
+      <div style={styles.overlay}>
+        <h1 style={styles.uniTitle}>
+          University Routine Management System
+        </h1>
+
+        <p style={styles.uniSubtitle}>
+          Smart Scheduling • Efficient Management • Better Education
+        </p>
+
+        <div style={styles.infoBox}>
+          <h3>Features</h3>
+
+          <ul style={styles.featureList}>
+            <li>✔ View Class Routine</li>
+            <li>✔ Teacher Schedule</li>
+            <li>✔ Room Allocation</li>
+            <li>✔ Routine Change Requests</li>
+            <li>✔ Administrative Dashboard</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    {/* Right Side */}
+    <div style={styles.rightPanel}>
       <div style={styles.card}>
-        <h1 style={styles.title}>Routine Management System</h1>
+        <h2 style={styles.title}>Login Portal</h2>
+
         <p style={styles.subtitle}>
-          University Class Routine Portal
+          Sign in to continue
         </p>
 
         <form onSubmit={handleLogin}>
           <div style={styles.inputGroup}>
-            <label style={styles.label}>Email</label>
+            <label style={styles.label}>University Email</label>
 
             <input
               type="email"
-              placeholder="Enter your email"
+              placeholder="example@university.edu"
               style={styles.input}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -43,7 +71,7 @@ function Login() {
 
             <input
               type="password"
-              placeholder="Enter your password"
+              placeholder="Enter password"
               style={styles.input}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -52,7 +80,7 @@ function Login() {
           </div>
 
           <div style={styles.inputGroup}>
-            <label style={styles.label}>Role</label>
+            <label style={styles.label}>Login As</label>
 
             <select
               style={styles.input}
@@ -61,86 +89,145 @@ function Login() {
             >
               <option value="student">Student</option>
               <option value="teacher">Teacher</option>
-              <option value="admin">Admin</option>
+              <option value="admin">Administrator</option>
             </select>
           </div>
 
-          <button style={styles.button} type="submit">
+          <button type="submit" style={styles.button}>
             Login
           </button>
         </form>
       </div>
     </div>
-  );
+  </div>
+);
 }
-
 const styles = {
   container: {
+    display: "flex",
+    width: "100%",
     minHeight: "100vh",
+    margin: 0,
+    padding: 0,
+    fontFamily: "'Segoe UI', sans-serif",
+    overflow: "hidden",
+  },
+
+  leftPanel: {
+    flex: 1.3,
+    background:
+      "linear-gradient(135deg,#0F4C81,#1E3A8A,#2563EB)",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
+    color: "#fff",
+    padding: "60px",
+    position: "relative",
+  },
+
+  overlay: {
+    maxWidth: "550px",
+  },
+
+  uniTitle: {
+    fontSize: "48px",
+    fontWeight: "700",
+    lineHeight: "60px",
+    marginBottom: "20px",
+  },
+
+  uniSubtitle: {
+    fontSize: "20px",
+    color: "#D6E4FF",
+    marginBottom: "40px",
+  },
+
+  infoBox: {
+    marginTop: "40px",
+    background: "rgba(255,255,255,.12)",
+    backdropFilter: "blur(10px)",
+    padding: "25px",
+    borderRadius: "18px",
+    border: "1px solid rgba(255,255,255,.2)",
+  },
+
+  featureList: {
+    lineHeight: "2",
+    paddingLeft: "20px",
+    marginTop: "15px",
+    fontSize: "17px",
+  },
+
+  rightPanel: {
+    flex: 1,
     background: "#F4F7FC",
-    padding: "20px",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   card: {
-    width: "420px",
-    background: "#FFFFFF",
-    padding: "40px",
-    borderRadius: "16px",
-    boxShadow: "0 12px 30px rgba(0,0,0,0.12)",
+    width: "430px",
+    background: "rgba(255,255,255,.85)",
+    backdropFilter: "blur(15px)",
+    padding: "45px",
+    borderRadius: "20px",
+    boxShadow: "0 25px 60px rgba(0,0,0,.15)",
+    border: "1px solid rgba(255,255,255,.4)",
   },
 
   title: {
     textAlign: "center",
-    color: "#1E293B",
-    marginBottom: "8px",
-    fontSize: "30px",
+    fontSize: "34px",
+    color: "#1E3A8A",
     fontWeight: "700",
+    marginBottom: "10px",
   },
 
   subtitle: {
     textAlign: "center",
     color: "#64748B",
-    marginBottom: "30px",
+    marginBottom: "35px",
+    fontSize: "16px",
   },
 
   inputGroup: {
-    marginBottom: "20px",
+    marginBottom: "22px",
   },
 
   label: {
     display: "block",
     marginBottom: "8px",
-    color: "#475569",
+    color: "#334155",
     fontWeight: "600",
   },
 
-input: {
-  width: "100%",
-  padding: "12px 14px",
-  border: "1px solid #CBD5E1",
-  borderRadius: "8px",
-  fontSize: "15px",
-  outline: "none",
-  boxSizing: "border-box",
-  background: "#FFFFFF",
-  color: "#000000",          // Text color
-  caretColor: "#000000",     // Cursor color
-},
+  input: {
+    width: "100%",
+    padding: "14px",
+    fontSize: "15px",
+    border: "1px solid #CBD5E1",
+    borderRadius: "10px",
+    outline: "none",
+    transition: ".3s",
+    boxSizing: "border-box",
+    background: "#fff",
+    color: "#000",
+  },
 
   button: {
     width: "100%",
-    padding: "13px",
+    padding: "15px",
     marginTop: "10px",
     border: "none",
-    borderRadius: "8px",
-    background: "#2563EB",
-    color: "#FFFFFF",
-    fontSize: "16px",
+    borderRadius: "10px",
+    background: "linear-gradient(90deg,#2563EB,#1D4ED8)",
+    color: "#fff",
+    fontSize: "17px",
     fontWeight: "600",
     cursor: "pointer",
+    transition: ".3s",
+    boxShadow: "0 10px 25px rgba(37,99,235,.35)",
   },
 };
 

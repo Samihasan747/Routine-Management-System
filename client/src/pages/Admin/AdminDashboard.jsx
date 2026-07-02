@@ -170,7 +170,35 @@ function AdminDashboard() {
 
   return (
     <MainLayout title="Routine Management System" role="Admin">
-      <h1>Admin Dashboard</h1>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 30,
+        }}
+      >
+        <div>
+          <h1
+            style={{
+              margin: 0,
+              color: "#1E3A8A",
+              fontSize: 36,
+              fontWeight: 700,
+            }}
+          >
+            Admin Dashboard
+          </h1>
+
+          <p
+            style={{
+              color: "#64748B",
+              marginTop: 6,
+            }}
+          >
+            University Routine Management System
+          </p>
+        </div>
 
       <button
         onClick={handleAdd}
@@ -183,9 +211,10 @@ function AdminDashboard() {
           borderRadius: "5px",
           cursor: "pointer",
         }}
-      >
+        >
         + Add Routine
       </button>
+        </div>
       {showForm && (
         <div
           style={{
@@ -292,201 +321,352 @@ function AdminDashboard() {
         </div>
       )}
 
-      <table
+      <h2 style={styles.sectionTitle}>Current Routine</h2>
+
+<div style={styles.card}>
+  <table
+    style={{
+      width: "100%",
+      borderCollapse: "collapse",
+    }}
+  >
+    <thead>
+      <tr
         style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          backgroundColor: "#fff",
+          background:
+            "linear-gradient(90deg,#1E3A8A,#2563EB)",
+          color: "#fff",
         }}
       >
-        <thead>
-          <tr style={{ backgroundColor: "#1976d2", color: "#fff" }}>
-            <th style={styles.th}>Course</th>
-            <th style={styles.th}>Teacher</th>
-            <th style={styles.th}>Room</th>
-            <th style={styles.th}>Time</th>
-            <th style={styles.th}>Actions</th>
-          </tr>
-        </thead>
+        <th style={styles.th}>Course</th>
+        <th style={styles.th}>Teacher</th>
+        <th style={styles.th}>Room</th>
+        <th style={styles.th}>Time</th>
+        <th style={styles.th}>Actions</th>
+      </tr>
+    </thead>
 
-        <tbody>
-          {routine.map((item) => (
-            <tr key={item.id}>
-              <td style={styles.td}>{item.course_code}</td>
+    <tbody>
+      {routine.map((item, index) => (
+        <tr
+          key={item.id}
+          style={{
+            background:
+              index % 2 === 0
+                ? "#FFFFFF"
+                : "#F8FAFC",
+          }}
+        >
+          <td style={styles.td}>{item.course_code}</td>
 
-              <td style={styles.td}>{item.teacher}</td>
+          <td style={styles.td}>{item.teacher}</td>
 
-              <td style={styles.td}>{item.room_number}</td>
+          <td style={styles.td}>{item.room_number}</td>
 
-              <td style={styles.td}>
-                {item.day}
-                <br />
-                {item.start_time} - {item.end_time}
-              </td>
+          <td style={styles.td}>
+            {item.day}
+            <br />
+            {item.start_time} - {item.end_time}
+          </td>
 
-              <td style={styles.td}>
-                <button style={styles.editBtn} onClick={() => handleEdit(item)}>
-                  Edit
+          <td style={styles.td}>
+            <button
+              style={styles.editBtn}
+              onClick={() => handleEdit(item)}
+            >
+              Edit
+            </button>
+
+            <button
+              style={styles.deleteBtn}
+              onClick={() => handleDelete(item)}
+            >
+              Delete
+            </button>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+      <h2 style={styles.sectionTitle}>
+  Teacher Change Requests
+</h2>
+
+<div style={styles.card}>
+  <table
+    style={{
+      width: "100%",
+      borderCollapse: "collapse",
+    }}
+  >
+    <thead>
+      <tr
+        style={{
+          background:
+            "linear-gradient(90deg,#16A34A,#22C55E)",
+          color: "#fff",
+        }}
+      >
+        <th style={styles.th}>Teacher</th>
+        <th style={styles.th}>Course</th>
+        <th style={styles.th}>Requested Day</th>
+        <th style={styles.th}>Requested Time</th>
+        <th style={styles.th}>Reason</th>
+        <th style={styles.th}>Status</th>
+        <th style={styles.th}>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {requests.map((request, index) => (
+        <tr
+          key={request.id}
+          style={{
+            background:
+              index % 2 === 0
+                ? "#FFFFFF"
+                : "#F8FAFC",
+          }}
+        >
+          <td style={styles.td}>
+            {request.teacher_name}
+          </td>
+
+          <td style={styles.td}>
+            {request.course_code}
+          </td>
+
+          <td style={styles.td}>
+            {request.requested_day}
+          </td>
+
+          <td style={styles.td}>
+            {request.requested_start_time} -{" "}
+            {request.requested_end_time}
+          </td>
+
+          <td style={styles.td}>
+            {request.reason}
+          </td>
+
+          <td style={styles.td}>
+            {request.status}
+          </td>
+
+          <td style={styles.td}>
+            {request.status === "Pending" && (
+              <>
+                <button
+                  style={styles.approveBtn}
+                  onClick={() => handleApprove(request)}
+                >
+                  Approve
                 </button>
 
                 <button
-                  style={styles.deleteBtn}
-                  onClick={() => handleDelete(item)}
+                  style={styles.rejectBtn}
+                  onClick={() => handleReject(request)}
                 >
-                  Delete
+                  Reject
                 </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <table
-        style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          backgroundColor: "#fff",
-        }}
-      >
-        <thead>
-          <tr style={{ backgroundColor: "#4CAF50", color: "#fff" }}>
-            <th style={styles.th}>Teacher</th>
-            <th style={styles.th}>Course</th>
-            <th style={styles.th}>Requested Day</th>
-            <th style={styles.th}>Requested Time</th>
-            <th style={styles.th}>Reason</th>
-            <th style={styles.th}>Status</th>
-            <th style={styles.th}>Actions</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {requests.map((request) => (
-            <tr key={request.id}>
-              <td style={styles.td}>{request.teacher_name}</td>
-
-              <td style={styles.td}>{request.course_code}</td>
-
-              <td style={styles.td}>{request.requested_day}</td>
-
-              <td style={styles.td}>
-                {request.requested_start_time} - {request.requested_end_time}
-              </td>
-
-              <td style={styles.td}>{request.reason}</td>
-
-              <td style={styles.td}>{request.status}</td>
-
-              <td style={styles.td}>
-                {request.status === "Pending" && (
-                  <>
-                    <button
-                      style={styles.approveBtn}
-                      onClick={() => handleApprove(request)}
-                    >
-                      Approve
-                    </button>
-
-                    <button
-                      style={styles.rejectBtn}
-                      onClick={() => handleReject(request)}
-                    >
-                      Reject
-                    </button>
-                  </>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <h2
-        style={{
-          marginTop: "40px",
-          marginBottom: "15px",
-          color: "#333",
-        }}
-      >
-        Teacher Change Requests
-      </h2>
-      <table
-        style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          backgroundColor: "#fff",
-        }}
-      >
-        <thead>
-          <tr style={{ backgroundColor: "#4CAF50", color: "#fff" }}>
-            <th style={styles.th}>Teacher</th>
-            <th style={styles.th}>Course</th>
-            <th style={styles.th}>Requested Change</th>
-            <th style={styles.th}>Actions</th>
-          </tr>
-        </thead>
-      </table>
+              </>
+            )}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
     </MainLayout>
   );
 }
-
 const styles = {
   input: {
     width: "100%",
-    padding: "10px",
-    marginBottom: "10px",
-    borderRadius: "5px",
-    border: "1px solid #ccc",
+    padding: "14px",
+    marginBottom: "18px",
+    borderRadius: "10px",
+    border: "1px solid #dbe4ee",
+    background: "#f8fafc",
     fontSize: "15px",
-    color: "#000",
+    color: "#0f172a",
+    outline: "none",
+  },
+
+  formCard: {
     background: "#fff",
+    borderRadius: "18px",
+    padding: "30px",
+    marginBottom: "30px",
+    boxShadow: "0 10px 30px rgba(15,23,42,.08)",
+    border: "1px solid #e2e8f0",
+  },
+
+  table: {
+    width: "100%",
+    borderCollapse: "separate",
+    borderSpacing: "0 12px",
   },
 
   th: {
-    border: "1px solid #ddd",
-    padding: "12px",
+    background: "#0f172a",
+    color: "#fff",
+    padding: "18px",
+    fontWeight: 600,
+    textAlign: "center",
+    fontSize: "15px",
   },
 
   td: {
-    border: "1px solid #ddd",
-    padding: "12px",
+    background: "#fff",
+    padding: "18px",
     textAlign: "center",
+    borderTop: "1px solid #edf2f7",
+    borderBottom: "1px solid #edf2f7",
+    color: "#334155",
+    fontSize: "15px",
+  },
+
+  sectionTitle: {
+    fontSize: "26px",
+    fontWeight: "700",
+    color: "#0f172a",
+    marginBottom: "18px",
+  },
+
+  card: {
+    background: "#fff",
+    borderRadius: "18px",
+    padding: "25px",
+    marginBottom: "35px",
+    border: "1px solid #e2e8f0",
+    boxShadow: "0 10px 30px rgba(15,23,42,.08)",
+    overflowX: "auto",
+  },
+
+  primaryButton: {
+    background:
+      "linear-gradient(135deg,#2563eb,#1d4ed8)",
+    color: "#fff",
+    border: "none",
+    borderRadius: "10px",
+    padding: "12px 22px",
+    fontWeight: 600,
+    cursor: "pointer",
+    boxShadow: "0 8px 20px rgba(37,99,235,.35)",
   },
 
   editBtn: {
-    backgroundColor: "#FFC107",
+    background:
+      "linear-gradient(135deg,#f59e0b,#d97706)",
+    color: "#fff",
     border: "none",
-    padding: "8px 12px",
+    borderRadius: "10px",
+    padding: "10px 18px",
     marginRight: "8px",
-    borderRadius: "5px",
     cursor: "pointer",
+    fontWeight: 600,
+    boxShadow: "0 8px 20px rgba(245,158,11,.25)",
   },
 
   deleteBtn: {
-    backgroundColor: "#F44336",
+    background:
+      "linear-gradient(135deg,#ef4444,#dc2626)",
     color: "#fff",
     border: "none",
-    padding: "8px 12px",
-    borderRadius: "5px",
+    borderRadius: "10px",
+    padding: "10px 18px",
     cursor: "pointer",
+    fontWeight: 600,
+    boxShadow: "0 8px 20px rgba(239,68,68,.25)",
   },
 
   approveBtn: {
-    backgroundColor: "#4CAF50",
+    background:
+      "linear-gradient(135deg,#22c55e,#16a34a)",
     color: "#fff",
     border: "none",
-    padding: "8px 12px",
+    borderRadius: "10px",
+    padding: "10px 18px",
     marginRight: "8px",
-    borderRadius: "5px",
     cursor: "pointer",
+    fontWeight: 600,
+    boxShadow: "0 8px 20px rgba(34,197,94,.25)",
   },
 
   rejectBtn: {
-    backgroundColor: "#F44336",
+    background:
+      "linear-gradient(135deg,#ef4444,#dc2626)",
     color: "#fff",
     border: "none",
-    padding: "8px 12px",
-    borderRadius: "5px",
+    borderRadius: "10px",
+    padding: "10px 18px",
     cursor: "pointer",
+    fontWeight: 600,
+    boxShadow: "0 8px 20px rgba(239,68,68,.25)",
+  },
+
+  badge: {
+    display: "inline-block",
+    background: "#dbeafe",
+    color: "#1d4ed8",
+    padding: "6px 14px",
+    borderRadius: "30px",
+    fontWeight: 600,
+    fontSize: "13px",
+  },
+
+  dayBadge: {
+    display: "inline-block",
+    background: "#ecfdf5",
+    color: "#047857",
+    padding: "6px 14px",
+    borderRadius: "30px",
+    fontWeight: 600,
+    fontSize: "13px",
+  },
+
+  timeBadge: {
+    display: "inline-block",
+    background: "#f8fafc",
+    color: "#0f172a",
+    border: "1px solid #e2e8f0",
+    padding: "6px 12px",
+    borderRadius: "8px",
+    fontWeight: 500,
+    fontSize: "13px",
+  },
+
+  statusPending: {
+    display: "inline-block",
+    background: "#fef3c7",
+    color: "#b45309",
+    padding: "6px 14px",
+    borderRadius: "30px",
+    fontWeight: 600,
+    fontSize: "13px",
+  },
+
+  statusApproved: {
+    display: "inline-block",
+    background: "#dcfce7",
+    color: "#15803d",
+    padding: "6px 14px",
+    borderRadius: "30px",
+    fontWeight: 600,
+    fontSize: "13px",
+  },
+
+  statusRejected: {
+    display: "inline-block",
+    background: "#fee2e2",
+    color: "#dc2626",
+    padding: "6px 14px",
+    borderRadius: "30px",
+    fontWeight: 600,
+    fontSize: "13px",
   },
 };
 
