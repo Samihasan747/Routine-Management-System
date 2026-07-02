@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jul 02, 2026 at 03:08 PM
+-- Generation Time: Jul 02, 2026 at 07:13 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -62,15 +62,6 @@ CREATE TABLE `requests` (
   `status` enum('Pending','Approved','Rejected') DEFAULT 'Pending',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `requests`
---
-
-INSERT INTO `requests` (`id`, `teacher_id`, `routine_id`, `requested_day`, `requested_room`, `requested_start_time`, `requested_end_time`, `reason`, `status`, `created_at`) VALUES
-(1, 2, 1, 'Monday', NULL, '13:00:00', '14:00:00', 'Need to attend departmental meeting', 'Rejected', '2026-07-01 16:07:14'),
-(10, 2, 8, 'Sunday', 1, '09:30:00', '11:00:00', 'Room Change', 'Approved', '2026-07-02 12:15:04'),
-(11, 2, 3, 'Monday', 3, '00:12:00', '05:30:00', 'Time issue', 'Approved', '2026-07-02 13:00:47');
 
 -- --------------------------------------------------------
 
@@ -142,7 +133,7 @@ CREATE TABLE `users` (
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `role`, `created_at`) VALUES
 (1, 'Admin', 'admin@gmail.com', 'admin123', 'admin', '2026-07-01 14:48:37'),
 (2, 'Dr. Rahman', 'rahman@gmail.com', 'teacher123', 'teacher', '2026-07-01 14:48:37'),
-(3, 'Dr. Karim', 'karim@gmail.com', 'teacher123', 'teacher', '2026-07-01 14:48:37'),
+(3, 'Dr. Kari', 'karim@gmail.com', 'teacher123', 'teacher', '2026-07-01 14:48:37'),
 (4, 'Sami Hasan', 'sami@gmail.com', 'student123', 'student', '2026-07-01 14:48:37'),
 (5, 'Alice', 'alice@gmail.com', 'student123', 'student', '2026-07-01 14:48:37'),
 (6, 'Bob', 'bob@gmail.com', 'student123', 'student', '2026-07-01 14:48:37'),
@@ -206,7 +197,7 @@ ALTER TABLE `courses`
 -- AUTO_INCREMENT for table `requests`
 --
 ALTER TABLE `requests`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `rooms`
@@ -224,7 +215,7 @@ ALTER TABLE `routine`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- Constraints for dumped tables

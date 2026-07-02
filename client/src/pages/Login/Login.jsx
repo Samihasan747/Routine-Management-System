@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import api from "../../services/api";
 
 function Login() {
   const navigate = useNavigate();
@@ -7,100 +8,117 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("student");
-
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
-    if (role === "admin") navigate("/admin");
-    else if (role === "teacher") navigate("/teacher");
-    else navigate("/student");
+    try {
+      const res = await api.post("/auth/login", {
+        email,
+        password,
+      });
+
+      const user = res.data.user;
+
+      localStorage.setItem("user", JSON.stringify(user));
+
+      if (user.role === "admin") {
+        navigate("/admin");
+      } else if (user.role === "teacher") {
+        navigate("/teacher");
+      } else if (user.role === "student") {
+        navigate("/student");
+      }
+    } catch (err) {
+      console.error(err);
+
+      if (err.response) {
+        alert(err.response.data.message);
+      } else {
+        alert("Cannot connect to server");
+      }
+    }
   };
+  return (
+    <div style={styles.container}>
+      {/* Left Side */}
+      <div style={styles.leftPanel}>
+        <div style={styles.overlay}>
+          <h1 style={styles.uniTitle}>University Routine Management System</h1>
 
-return (
-  <div style={styles.container}>
-    {/* Left Side */}
-    <div style={styles.leftPanel}>
-      <div style={styles.overlay}>
-        <h1 style={styles.uniTitle}>
-          University Routine Management System
-        </h1>
+          <p style={styles.uniSubtitle}>
+            Smart Scheduling • Efficient Management • Better Education
+          </p>
 
-        <p style={styles.uniSubtitle}>
-          Smart Scheduling • Efficient Management • Better Education
-        </p>
+          <div style={styles.infoBox}>
+            <h3>Features</h3>
 
-        <div style={styles.infoBox}>
-          <h3>Features</h3>
+            <ul style={styles.featureList}>
+              <li>✔ View Class Routine</li>
+              <li>✔ Teacher Schedule</li>
+              <li>✔ Room Allocation</li>
+              <li>✔ Routine Change Requests</li>
+              <li>✔ Administrative Dashboard</li>
+            </ul>
+          </div>
+        </div>
+      </div>
 
-          <ul style={styles.featureList}>
-            <li>✔ View Class Routine</li>
-            <li>✔ Teacher Schedule</li>
-            <li>✔ Room Allocation</li>
-            <li>✔ Routine Change Requests</li>
-            <li>✔ Administrative Dashboard</li>
-          </ul>
+      {/* Right Side */}
+      <div style={styles.rightPanel}>
+        <div style={styles.card}>
+          <h2 style={styles.title}>Login Portal</h2>
+
+          <p style={styles.subtitle}>Sign in to continue</p>
+
+          <form onSubmit={handleLogin}>
+            <div style={styles.inputGroup}>
+              <label style={styles.label}>University Email</label>
+
+              <input
+                type="email"
+                placeholder="example@university.edu"
+                style={styles.input}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <div style={styles.inputGroup}>
+              <label style={styles.label}>Password</label>
+
+              <input
+                type="password"
+                placeholder="Enter password"
+                style={styles.input}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+
+            <div style={styles.inputGroup}>
+              <label style={styles.label}>Login As</label>
+
+              <select
+                style={styles.input}
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+              >
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+                <option value="admin">Administrator</option>
+              </select>
+            </div>
+
+            <button type="submit" style={styles.button}>
+              Login
+            </button>
+          </form>
         </div>
       </div>
     </div>
-
-    {/* Right Side */}
-    <div style={styles.rightPanel}>
-      <div style={styles.card}>
-        <h2 style={styles.title}>Login Portal</h2>
-
-        <p style={styles.subtitle}>
-          Sign in to continue
-        </p>
-
-        <form onSubmit={handleLogin}>
-          <div style={styles.inputGroup}>
-            <label style={styles.label}>University Email</label>
-
-            <input
-              type="email"
-              placeholder="example@university.edu"
-              style={styles.input}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-
-          <div style={styles.inputGroup}>
-            <label style={styles.label}>Password</label>
-
-            <input
-              type="password"
-              placeholder="Enter password"
-              style={styles.input}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <div style={styles.inputGroup}>
-            <label style={styles.label}>Login As</label>
-
-            <select
-              style={styles.input}
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              <option value="student">Student</option>
-              <option value="teacher">Teacher</option>
-              <option value="admin">Administrator</option>
-            </select>
-          </div>
-
-          <button type="submit" style={styles.button}>
-            Login
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
-);
+  );
 }
 const styles = {
   container: {
@@ -115,8 +133,7 @@ const styles = {
 
   leftPanel: {
     flex: 1.3,
-    background:
-      "linear-gradient(135deg,#0F4C81,#1E3A8A,#2563EB)",
+    background: "linear-gradient(135deg,#0F4C81,#1E3A8A,#2563EB)",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",

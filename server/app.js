@@ -8,6 +8,7 @@ const db = require("./config/db");
 
 const routineRoutes = require("./routes/routineRoutes");
 const requestRoutes = require("./routes/requestRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.use(express.json());
 
 app.use("/api/routine", routineRoutes);
 app.use("/api/requests", requestRoutes);
+app.use("/api/auth", authRoutes);
 
 const PORT = process.env.PORT || 5000;
 
