@@ -60,6 +60,34 @@ function TeacherDashboard() {
     });
   };
 
+  const handleSubmitRequest = async () => {
+    if (!selectedRoutine) return;
+
+    try {
+      await api.post("/requests", {
+        teacher_id: 2, // Temporary until login is implemented
+        routine_id: selectedRoutine.id,
+        requested_day: formData.requested_day,
+        requested_room: formData.requested_room,
+        requested_start_time: formData.requested_start_time,
+        requested_end_time: formData.requested_end_time,
+        reason: formData.reason,
+      });
+
+      alert("Request submitted successfully!");
+
+      handleCancel();
+    } catch (err) {
+      console.error(err);
+
+      if (err.response) {
+        alert(JSON.stringify(err.response.data));
+      } else {
+        alert(err.message);
+      }
+    }
+  };
+
   return (
     <MainLayout title="Routine Management System" role="Teacher">
       <h1>Teacher Dashboard</h1>
@@ -68,11 +96,11 @@ function TeacherDashboard() {
       {showForm && (
         <div
           style={{
-            background: "#fff",
+            background: "#ffffff",
             padding: 20,
             marginBottom: 20,
             borderRadius: 10,
-            boxShadow: "0 0 10px rgba(0,0,0,.1)",
+            boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
           }}
         >
           <h2>Request Routine Change</h2>
@@ -102,10 +130,8 @@ function TeacherDashboard() {
             onChange={handleChange}
             style={styles.input}
           >
-            <option value="">Select Room</option>
-
             {rooms.map((room) => (
-              <option key={room.id} value={room.room_number}>
+              <option key={room.id} value={room.id}>
                 {room.room_number}
               </option>
             ))}
@@ -138,7 +164,9 @@ function TeacherDashboard() {
             }}
           />
 
-          <button style={styles.requestBtn}>Submit Request</button>
+          <button style={styles.requestBtn} onClick={handleSubmitRequest}>
+            Submit Request
+          </button>
 
           <button
             onClick={handleCancel}
@@ -151,6 +179,7 @@ function TeacherDashboard() {
           </button>
         </div>
       )}
+
       <table
         style={{
           width: "100%",
@@ -175,10 +204,10 @@ function TeacherDashboard() {
               <td style={styles.td}>{item.course}</td>
               <td style={styles.td}>{item.room}</td>
               <td style={styles.td}>{item.time}</td>
-
+              <td style={styles.td}>{item.time}</td>
               <td style={styles.td}>
                 <button
-                  onClick={() => handleRequest(item.course)}
+                  onClick={() => handleRequest(item)}
                   style={styles.button}
                 >
                   Request Change
@@ -207,8 +236,8 @@ function TeacherDashboard() {
         </thead>
 
         <tbody>
-          {routine.map((item) => (
-            <tr>
+          {routine.map((item) => (  
+            <tr key={item.id}>
               <td style={styles.td}>{item.course_code}</td>
 
               <td style={styles.td}>{item.teacher}</td>
@@ -237,6 +266,24 @@ function TeacherDashboard() {
 }
 
 const styles = {
+  input: {
+    width: "100%",
+    padding: "10px",
+    marginBottom: "10px",
+    border: "1px solid #ccc",
+    borderRadius: "5px",
+    color: "#000",
+    background: "#fff",
+  },
+
+  requestBtn: {
+    backgroundColor: "#1976d2",
+    color: "#fff",
+    border: "none",
+    padding: "10px 18px",
+    borderRadius: "5px",
+    cursor: "pointer",
+  },
   th: {
     padding: "12px",
     border: "1px solid #ddd",

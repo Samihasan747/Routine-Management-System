@@ -4,6 +4,7 @@ import api from "../../services/api";
 
 function AdminDashboard() {
   const [routine, setRoutine] = useState([]);
+  const [requests, setRequests] = useState([]);
 
   const [courses, setCourses] = useState([]);
   const [teachers, setTeachers] = useState([]);
@@ -27,17 +28,20 @@ function AdminDashboard() {
 
   const loadData = async () => {
     try {
-      const [routineRes, courseRes, teacherRes, roomRes] = await Promise.all([
-        api.get("/routine"),
-        api.get("/routine/courses"),
-        api.get("/routine/teachers"),
-        api.get("/routine/rooms"),
-      ]);
+      const [routineRes, courseRes, teacherRes, roomRes, requestRes] =
+        await Promise.all([
+          api.get("/routine"),
+          api.get("/routine/courses"),
+          api.get("/routine/teachers"),
+          api.get("/routine/rooms"),
+          api.get("/requests"),
+        ]);
 
       setRoutine(routineRes.data);
       setCourses(courseRes.data);
       setTeachers(teacherRes.data);
       setRooms(roomRes.data);
+      setRequests(requestRes.data);
     } catch (err) {
       console.error(err);
     }
@@ -138,10 +142,31 @@ function AdminDashboard() {
       alert("Delete failed.");
     }
   };
+  const handleApprove = async (request) => {
+    try {
+      await api.put(`/requests/${request.id}/approve`);
 
-  const handleApprove = () => {};
+      alert("Request Approved!");
 
-  const handleReject = () => {};
+      loadData();
+    } catch (err) {
+      console.error(err);
+      alert("Approval failed.");
+    }
+  };
+
+  const handleReject = async (request) => {
+    try {
+      await api.put(`/requests/${request.id}/reject`);
+
+      alert("Request Rejected!");
+
+      loadData();
+    } catch (err) {
+      console.error(err);
+      alert("Reject failed.");
+    }
+  };
 
   return (
     <MainLayout title="Routine Management System" role="Admin">
@@ -316,8 +341,74 @@ function AdminDashboard() {
         </tbody>
       </table>
 
-      <h2 style={{ marginTop: "40px" }}>Teacher Change Requests</h2>
+      <table
+        style={{
+          width: "100%",
+          borderCollapse: "collapse",
+          backgroundColor: "#fff",
+        }}
+      >
+        <thead>
+          <tr style={{ backgroundColor: "#4CAF50", color: "#fff" }}>
+            <th style={styles.th}>Teacher</th>
+            <th style={styles.th}>Course</th>
+            <th style={styles.th}>Requested Day</th>
+            <th style={styles.th}>Requested Time</th>
+            <th style={styles.th}>Reason</th>
+            <th style={styles.th}>Status</th>
+            <th style={styles.th}>Actions</th>
+          </tr>
+        </thead>
 
+        <tbody>
+          {requests.map((request) => (
+            <tr key={request.id}>
+              <td style={styles.td}>{request.teacher_name}</td>
+
+              <td style={styles.td}>{request.course_code}</td>
+
+              <td style={styles.td}>{request.requested_day}</td>
+
+              <td style={styles.td}>
+                {request.requested_start_time} - {request.requested_end_time}
+              </td>
+
+              <td style={styles.td}>{request.reason}</td>
+
+              <td style={styles.td}>{request.status}</td>
+
+              <td style={styles.td}>
+                {request.status === "Pending" && (
+                  <>
+                    <button
+                      style={styles.approveBtn}
+                      onClick={() => handleApprove(request)}
+                    >
+                      Approve
+                    </button>
+
+                    <button
+                      style={styles.rejectBtn}
+                      onClick={() => handleReject(request)}
+                    >
+                      Reject
+                    </button>
+                  </>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h2
+        style={{
+          marginTop: "40px",
+          marginBottom: "15px",
+          color: "#333",
+        }}
+      >
+        Teacher Change Requests
+      </h2>
       <table
         style={{
           width: "100%",
@@ -333,30 +424,6 @@ function AdminDashboard() {
             <th style={styles.th}>Actions</th>
           </tr>
         </thead>
-
-        <tbody>
-          <tr>
-            <td style={styles.td}>Dr. Karim</td>
-            <td style={styles.td}>CSE203</td>
-            <td style={styles.td}>Move to 2:00 PM</td>
-
-            <td style={styles.td}>
-              <button
-                style={styles.approveBtn}
-                onClick={() => handleApprove("CSE203")}
-              >
-                Approve
-              </button>
-
-              <button
-                style={styles.rejectBtn}
-                onClick={() => handleReject("CSE203")}
-              >
-                Reject
-              </button>
-            </td>
-          </tr>
-        </tbody>
       </table>
     </MainLayout>
   );

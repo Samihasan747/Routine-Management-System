@@ -72,7 +72,92 @@ const getRequests = (req, res) => {
   });
 };
 
+const approveRequest = (req, res) => {
+  const { id } = req.params;
+
+  // Get request details
+  db.query(
+    "SELECT * FROM requests WHERE id = ?",
+    [id],
+    (err, requestResult) => {
+      if (err) return res.status(500).json(err);
+
+      if (requestResult.length === 0) {
+        return res.status(404).json({
+          message: "Request not found",
+        });
+      }
+
+      const request = requestResult[0];
+
+      // Update routine
+      db.query(
+        `
+        UPDATE routine
+        SET
+          day = ?,
+          room_id = ?,
+          start_time = ?,
+          end_time = ?
+        WHERE id = ?
+      `,
+        [
+          request.requested_day,
+          request.requested_room,
+          request.requested_start_time,
+          request.requested_end_time,
+          request.routine_id,
+        ],
+        (err) => {
+          if (err) return res.status(500).json(err);
+
+          // Update request status
+          db.query(
+            `
+            UPDATE requests
+            SET status='Approved'
+            WHERE id=?
+          `,
+            [id],
+            (err) => {
+              if (err) return res.status(500).json(err);
+
+              res.json({
+                success: true,
+                message: "Request Approved",
+              });
+            }
+          );
+        }
+      );
+    }
+  );
+};
+
+const rejectRequest = (req, res) => {
+  const { id } = req.params;
+
+  db.query(
+    `
+    UPDATE requests
+    SET status='Rejected'
+    WHERE id=?
+  `,
+    [id],
+    (err) => {
+      if (err) return res.status(500).json(err);
+
+      res.json({
+        success: true,
+        message: "Request Rejected",
+      });
+    }
+  );
+};
+
 module.exports = {
   createRequest,
   getRequests,
+  approveRequest,
+  rejectRequest,
 };
