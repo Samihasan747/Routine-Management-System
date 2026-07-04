@@ -12,6 +12,13 @@ const createRequest = (req, res) => {
     reason,
   } = req.body;
 
+  const roomId =
+  requested_room === "" ||
+  requested_room === undefined ||
+  requested_room === null
+    ? null
+    : Number(requested_room);
+
   const sql = `
     INSERT INTO requests
     (
@@ -28,15 +35,15 @@ const createRequest = (req, res) => {
 
   db.query(
     sql,
-    [
-      teacher_id,
-      routine_id,
-      requested_day,
-      requested_room,
-      requested_start_time,
-      requested_end_time,
-      reason,
-    ],
+[
+  teacher_id,
+  routine_id,
+  requested_day,
+  roomId,
+  requested_start_time,
+  requested_end_time,
+  reason,
+],
     (err) => {
       if (err) return res.status(500).json(err);
 

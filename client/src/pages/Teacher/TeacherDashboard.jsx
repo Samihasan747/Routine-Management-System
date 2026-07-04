@@ -13,7 +13,7 @@ function TeacherDashboard() {
 
   const [formData, setFormData] = useState({
     requested_day: "Sunday",
-    requested_room: "",
+    requested_room: null,
     requested_start_time: "",
     requested_end_time: "",
     reason: "",
@@ -49,7 +49,7 @@ function TeacherDashboard() {
 
     setFormData({
       requested_day: "Sunday",
-      requested_room: "",
+      requested_room: null,
       requested_start_time: "",
       requested_end_time: "",
       reason: "",
@@ -71,7 +71,10 @@ function TeacherDashboard() {
         teacher_id: 2, // Temporary until login is implemented
         routine_id: selectedRoutine.id,
         requested_day: formData.requested_day,
-        requested_room: formData.requested_room,
+        requested_room:
+          formData.requested_room === ""
+            ? null
+            : Number(formData.requested_room),
         requested_start_time: formData.requested_start_time,
         requested_end_time: formData.requested_end_time,
         reason: formData.reason,
@@ -93,57 +96,43 @@ function TeacherDashboard() {
 
   return (
     <MainLayout title="Routine Management System" role="Teacher">
-<div style={styles.banner}>
-  <div>
-    <h1 style={styles.pageTitle}>
-      Welcome, Professor
-    </h1>
+      <div style={styles.banner}>
+        <div>
+          <h1 style={styles.pageTitle}>Welcome, Professor</h1>
 
-    <p style={styles.pageSubtitle}>
-      Manage your teaching schedule and routine change requests.
-    </p>
-  </div>
+          <p style={styles.pageSubtitle}>
+            Manage your teaching schedule and routine change requests.
+          </p>
+        </div>
 
-  <div style={styles.bannerBadge}>
-    Faculty Portal
-  </div>
-</div>
+        <div style={styles.bannerBadge}>Faculty Portal</div>
+      </div>
 
-<div style={styles.statsContainer}>
+      <div style={styles.statsContainer}>
+        <div style={styles.statCard}>
+          <div style={styles.icon}>📚</div>
+          <h3>Total Classes</h3>
+          <span>{routine.length}</span>
+        </div>
 
-  <div style={styles.statCard}>
-    <div style={styles.icon}>📚</div>
-    <h3>Total Classes</h3>
-    <span>{routine.length}</span>
-  </div>
+        <div style={styles.statCard}>
+          <div style={styles.icon}>🏫</div>
+          <h3>Rooms</h3>
+          <span>{new Set(routine.map((r) => r.room_number)).size}</span>
+        </div>
 
-  <div style={styles.statCard}>
-    <div style={styles.icon}>🏫</div>
-    <h3>Rooms</h3>
-    <span>
-      {new Set(routine.map(r => r.room_number)).size}
-    </span>
-  </div>
+        <div style={styles.statCard}>
+          <div style={styles.icon}>🔄</div>
+          <h3>Requests</h3>
+          <span>{requests.length}</span>
+        </div>
 
-  <div style={styles.statCard}>
-    <div style={styles.icon}>🔄</div>
-    <h3>Requests</h3>
-    <span>{requests.length}</span>
-  </div>
-
-  <div style={styles.statCard}>
-    <div style={styles.icon}>🟡</div>
-    <h3>Pending</h3>
-    <span>
-      {
-        requests.filter(
-          r => r.status === "Pending"
-        ).length
-      }
-    </span>
-  </div>
-
-</div>
+        <div style={styles.statCard}>
+          <div style={styles.icon}>🟡</div>
+          <h3>Pending</h3>
+          <span>{requests.filter((r) => r.status === "Pending").length}</span>
+        </div>
+      </div>
       {showForm && (
         <div
           style={{
@@ -181,6 +170,8 @@ function TeacherDashboard() {
             onChange={handleChange}
             style={styles.input}
           >
+            <option value="">Keep Current Room</option>
+
             {rooms.map((room) => (
               <option key={room.id} value={room.id}>
                 {room.room_number}
@@ -291,34 +282,30 @@ function TeacherDashboard() {
           backgroundColor: "#fff",
         }}
       >
-<thead>
-  <tr style={{ backgroundColor: "#1976d2", color: "#fff" }}>
-    <th style={styles.th}>Course</th>
-    <th style={styles.th}>Requested Day</th>
-    <th style={styles.th}>Requested Time</th>
-    <th style={styles.th}>Status</th>
-  </tr>
-</thead>
+        <thead>
+          <tr style={{ backgroundColor: "#1976d2", color: "#fff" }}>
+            <th style={styles.th}>Course</th>
+            <th style={styles.th}>Requested Day</th>
+            <th style={styles.th}>Requested Time</th>
+            <th style={styles.th}>Status</th>
+          </tr>
+        </thead>
 
         <tbody>
-  {requests.map((item) => (
-    <tr key={item.id}>
-      <td style={styles.td}>{item.course_code}</td>
+          {requests.map((item) => (
+            <tr key={item.id}>
+              <td style={styles.td}>{item.course_code}</td>
 
-      <td style={styles.td}>
-        {item.requested_day}
-      </td>
+              <td style={styles.td}>{item.requested_day}</td>
 
-      <td style={styles.td}>
-        {item.requested_start_time} - {item.requested_end_time}
-      </td>
+              <td style={styles.td}>
+                {item.requested_start_time} - {item.requested_end_time}
+              </td>
 
-      <td style={styles.td}>
-        {item.status}
-      </td>
-    </tr>
-  ))}
-</tbody>
+              <td style={styles.td}>{item.status}</td>
+            </tr>
+          ))}
+        </tbody>
       </table>
     </MainLayout>
   );
@@ -326,8 +313,7 @@ function TeacherDashboard() {
 
 const styles = {
   banner: {
-    background:
-      "linear-gradient(135deg,#0f172a 0%, #1e3a8a 55%, #2563eb 100%)",
+    background: "linear-gradient(135deg,#0f172a 0%, #1e3a8a 55%, #2563eb 100%)",
     color: "#fff",
     borderRadius: 20,
     padding: "35px 40px",
@@ -347,7 +333,7 @@ const styles = {
 
   pageSubtitle: {
     marginTop: 10,
-    opacity: .85,
+    opacity: 0.85,
     fontSize: 16,
   },
 
@@ -422,8 +408,7 @@ const styles = {
   },
 
   requestBtn: {
-    background:
-      "linear-gradient(135deg,#2563eb,#1d4ed8)",
+    background: "linear-gradient(135deg,#2563eb,#1d4ed8)",
     color: "#fff",
     border: "none",
     borderRadius: 10,
