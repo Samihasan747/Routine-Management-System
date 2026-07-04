@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jul 02, 2026 at 07:13 PM
+-- Generation Time: Jul 04, 2026 at 11:23 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -38,11 +38,15 @@ CREATE TABLE `courses` (
 --
 
 INSERT INTO `courses` (`id`, `course_code`, `course_name`) VALUES
-(1, 'CSE101', 'Introduction to Programming'),
-(2, 'CSE203', 'Data Structures'),
-(3, 'MAT201', 'Discrete Mathematics'),
-(4, 'EEE101', 'Basic Electronics'),
-(5, 'PHY101', 'Physics');
+(1, 'CSE-2201', 'Database Management Systems-I'),
+(2, 'CSE-2202', 'Design and Analysis of Algorithms-I'),
+(3, 'CSE-2203', 'Data and Telecommunication'),
+(4, 'CSE-2204', 'Computer Architecture and Organization'),
+(5, 'EEE-2205', 'Electronic Devices and Circuits'),
+(6, 'CSE-2211', 'Data Structures and Algorithms Lab'),
+(7, 'CSE-2212', 'Design and Analysis of Algorithms-I Lab'),
+(8, 'CSE-2213', 'Data and Telecommunication Lab'),
+(9, 'EEE-2214', 'Electronic Devices and Circuits Lab');
 
 -- --------------------------------------------------------
 
@@ -63,6 +67,13 @@ CREATE TABLE `requests` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `requests`
+--
+
+INSERT INTO `requests` (`id`, `teacher_id`, `routine_id`, `requested_day`, `requested_room`, `requested_start_time`, `requested_end_time`, `reason`, `status`, `created_at`) VALUES
+(7, 2, 3, 'Sunday', 5, '01:30:00', '03:00:00', '30 min', 'Approved', '2026-07-04 21:07:22');
+
 -- --------------------------------------------------------
 
 --
@@ -79,11 +90,15 @@ CREATE TABLE `rooms` (
 --
 
 INSERT INTO `rooms` (`id`, `room_number`) VALUES
-(4, '210'),
-(3, '305'),
-(1, '401'),
-(2, '402'),
-(5, 'Lab-1');
+(1, '901'),
+(2, '902'),
+(3, '903'),
+(4, '904'),
+(5, '905'),
+(6, '906'),
+(7, 'Lab-401'),
+(8, 'Lab-403'),
+(9, 'Lab-506');
 
 -- --------------------------------------------------------
 
@@ -106,10 +121,15 @@ CREATE TABLE `routine` (
 --
 
 INSERT INTO `routine` (`id`, `course_id`, `teacher_id`, `room_id`, `day`, `start_time`, `end_time`) VALUES
-(1, 1, 2, 4, 'Sunday', '09:00:00', '10:00:00'),
-(2, 2, 3, 3, 'Sunday', '10:00:00', '11:00:00'),
-(3, 3, 2, 3, 'Monday', '00:12:00', '05:30:00'),
-(8, 1, 3, 1, 'Sunday', '09:30:00', '11:00:00');
+(1, 1, 4, 1, 'Sunday', '09:00:00', '10:30:00'),
+(2, 2, 3, 2, 'Sunday', '10:45:00', '12:15:00'),
+(3, 5, 5, 5, 'Sunday', '01:30:00', '03:00:00'),
+(4, 3, 2, 3, 'Monday', '09:00:00', '10:30:00'),
+(5, 4, 2, 4, 'Monday', '10:45:00', '12:15:00'),
+(6, 6, 4, 7, 'Tuesday', '09:00:00', '11:30:00'),
+(7, 7, 3, 8, 'Tuesday', '12:00:00', '02:30:00'),
+(8, 8, 2, 9, 'Wednesday', '09:00:00', '11:30:00'),
+(9, 9, 5, 9, 'Wednesday', '12:00:00', '02:30:00');
 
 -- --------------------------------------------------------
 
@@ -131,14 +151,13 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `role`, `created_at`) VALUES
-(1, 'Admin', 'admin@gmail.com', 'admin123', 'admin', '2026-07-01 14:48:37'),
-(2, 'Dr. Rahman', 'rahman@gmail.com', 'teacher123', 'teacher', '2026-07-01 14:48:37'),
-(3, 'Dr. Kari', 'karim@gmail.com', 'teacher123', 'teacher', '2026-07-01 14:48:37'),
-(4, 'Sami Hasan', 'sami@gmail.com', 'student123', 'student', '2026-07-01 14:48:37'),
-(5, 'Alice', 'alice@gmail.com', 'student123', 'student', '2026-07-01 14:48:37'),
-(6, 'Bob', 'bob@gmail.com', 'student123', 'student', '2026-07-01 14:48:37'),
-(7, 'Charlie', 'charlie@gmail.com', 'student123', 'student', '2026-07-01 14:48:37'),
-(8, 'David', 'david@gmail.com', 'student123', 'student', '2026-07-01 14:48:37');
+(1, 'Admin', 'admin@gmail.com', 'admin123', 'admin', '2026-07-04 20:43:12'),
+(2, 'Afsana Zaman Nipa', 'afsana@gmail.com', 'teacher123', 'teacher', '2026-07-04 20:43:12'),
+(3, 'Suprio Kumar Kundu', 'suprio@gmail.com', 'teacher123', 'teacher', '2026-07-04 20:43:12'),
+(4, 'Amartya Kundu Durjoy', 'durjoy@gmail.com', 'teacher123', 'teacher', '2026-07-04 20:43:12'),
+(5, 'Samia Akter Ringky', 'samia@gmail.com', 'teacher123', 'teacher', '2026-07-04 20:43:12'),
+(6, 'Sami Hasan', 'sami@gmail.com', 'student123', 'student', '2026-07-04 20:43:12'),
+(7, 'Sadiqun Nabi', 'sadiq@gmail.com', 'student456', 'student', '2026-07-04 20:43:12');
 
 --
 -- Indexes for dumped tables
@@ -191,31 +210,31 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `courses`
 --
 ALTER TABLE `courses`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `requests`
 --
 ALTER TABLE `requests`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `rooms`
 --
 ALTER TABLE `rooms`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `routine`
 --
 ALTER TABLE `routine`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- Constraints for dumped tables
