@@ -105,9 +105,9 @@ function Login() {
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
               >
-                <option value="student">Student</option>
-                <option value="teacher">Teacher</option>
                 <option value="admin">Administrator</option>
+                <option value="teacher">Teacher</option>
+                <option value="student">Student</option>
               </select>
             </div>
 
