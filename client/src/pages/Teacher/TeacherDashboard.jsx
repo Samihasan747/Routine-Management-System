@@ -7,6 +7,7 @@ function TeacherDashboard() {
   const [rooms, setRooms] = useState([]);
   const [requests, setRequests] = useState([]);
 
+  const user = JSON.parse(localStorage.getItem("user"));
   const [showForm, setShowForm] = useState(false);
 
   const [selectedRoutine, setSelectedRoutine] = useState(null);
@@ -68,7 +69,7 @@ function TeacherDashboard() {
 
     try {
       await api.post("/requests", {
-        teacher_id: 2, // Temporary until login is implemented
+        teacher_id: 2,
         routine_id: selectedRoutine.id,
         requested_day: formData.requested_day,
         requested_room:
@@ -98,7 +99,7 @@ function TeacherDashboard() {
     <MainLayout title="Routine Management System" role="Teacher">
       <div style={styles.banner}>
         <div>
-          <h1 style={styles.pageTitle}>Welcome, Professor</h1>
+          <h1 style={styles.pageTitle}>Welcome, {user?.name || "Professor"}</h1>
 
           <p style={styles.pageSubtitle}>
             Manage your teaching schedule and routine change requests.
