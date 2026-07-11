@@ -150,14 +150,14 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `name`, `email`, `password`, `role`, `created_at`) VALUES
-(1, 'Admin', 'admin@gmail.com', 'admin123', 'admin', '2026-07-04 20:43:12'),
-(2, 'Afsana Zaman Nipa', 'afsana@gmail.com', 'teacher123', 'teacher', '2026-07-04 20:43:12'),
-(3, 'Suprio Kumar Kundu', 'suprio@gmail.com', 'teacher123', 'teacher', '2026-07-04 20:43:12'),
-(4, 'Amartya Kundu Durjoy', 'durjoy@gmail.com', 'teacher123', 'teacher', '2026-07-04 20:43:12'),
-(5, 'Samia Akter Ringky', 'samia@gmail.com', 'teacher123', 'teacher', '2026-07-04 20:43:12'),
-(6, 'Sami Hasan', 'sami@gmail.com', 'student123', 'student', '2026-07-04 20:43:12'),
-(7, 'Sadiqun Nabi', 'sadiq@gmail.com', 'student456', 'student', '2026-07-04 20:43:12');
+INSERT INTO `users` (`id` , `name`              , `email`     , `password`, `role`, `created_at`) VALUES
+(1, 'Admin'               , 'admin@gmail.com'   , 'admin123'  , 'admin'   , '2026-07-04 20:43:12'),
+(2, 'Afsana Zaman Nipa'   , 'afsana@gmail.com'  , 'teacher123', 'teacher' , '2026-07-04 20:43:12'),
+(3, 'Suprio Kumar Kundu'  , 'suprio@gmail.com'  , 'teacher123', 'teacher' , '2026-07-04 20:43:12'),
+(4, 'Amartya Kundu Durjoy', 'durjoy@gmail.com'  , 'teacher123', 'teacher' , '2026-07-04 20:43:12'),
+(5, 'Samia Akter Ringky'  , 'samia@gmail.com'   , 'teacher123', 'teacher' , '2026-07-04 20:43:12'),
+(6, 'Sami Hasan'          , 'sami@gmail.com'    , 'student123', 'student' , '2026-07-04 20:43:12'),
+(7, 'Sadiqun Nabi'        , 'sadiq@gmail.com'   , 'student456', 'student' , '2026-07-04 20:43:12');
 
 --
 -- Indexes for dumped tables
